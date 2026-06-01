@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>React Native Starter</title><meta name="title" content="React Native Starter"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {
+    "react": "https://esm.sh/react",
+    "react/": "https://esm.sh/react/",
+    "react-dom": "https://esm.sh/react-dom",
+    "react-dom/": "https://esm.sh/react-dom/"
+  }
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Task Manager with Ads</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .dark-btn {
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .add-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 25px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .task-list {
+            background: white;
+            border-radius: 16px;
+            padding: 5px 0;
+            margin-bottom: 20px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        .stats {
+            text-align: center;
+            color: #999;
+            margin-top: 20px;
+        }
+        .ad-container {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 10px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px dashed #ccc;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dark {
+            background: #1a1a2e;
+        }
+        .dark h1, .dark .stats {
+            color: #eee;
+        }
+        .dark .task-list {
+            background: #2a2a3e;
+        }
+        .dark .task-item {
+            border-bottom-color: #3a3a4e;
+        }
+        .dark .task-text {
+            color: #eee;
+        }
+        .dark input {
+            background: #2a2a3e;
+            color: white;
+        }
+        .dark .ad-container {
+            background: #2a2a3e;
+            border-color: #4a4a5e;
+            color: #888;
+        }
+        .dark .dark-btn {
+            background: #eee;
+            color: #333;
+        }
+        body.dark {
+            background: #1a1a2e;
+        }
+    </style>
+
+
+    <div class="container">
+        <div class="header">
+            <h1>✅ My Tasks</h1>
+            <button class="dark-btn" onclick="toggleDarkMode()">🌙</button>
+        </div>
+
+        <!-- AD BANNER -->
+        <div class="ad-container" id="ad-container">
+            📢 Loading ad...
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="Write a task..." onkeypress="handleKeyPress(event)">
+            <button class="add-btn" onclick="addTask()">+</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <script>
+        // ============ TASK MANAGER CODE ============
+        let tasks = [];
+        let darkMode = false;
+
+        // Load saved tasks
+        function loadTasks() {
+            const saved = localStorage.getItem('tasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+            }
+            renderTasks();
+        }
+
+        // Save tasks
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        // Add task
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            if (text) {
+                tasks.push({
+                    id: Date.now(),
+                    text: text,
+                    completed: false
+                });
+                saveTasks();
+                input.value = '';
+            }
+        }
+
+        // Toggle task
+        function toggleTask(id) {
+            tasks = tasks.map(task => 
+                task.id === id ? {...task, completed: !task.completed} : task
+            );
+            saveTasks();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            const btn = document.querySelector('.dark-btn');
+            if (darkMode) {
+                document.body.classList.add('dark');
+                btn.textContent = '☀️';
+            } else {
+                document.body.classList.remove('dark');
+                btn.textContent = '🌙';
+            }
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const stats = document.getElementById('stats');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<div style="text-align:center;padding:40px;color:#999;">✨ No tasks yet. Add one above!</div>';
+            } else {
+                taskList.innerHTML = tasks.map(task => `
+                    <div class="task-item">
+                        <input type="checkbox" 
+                            style="width:24px;height:24px;margin-right:15px;cursor:pointer;" 
+                            ${task.completed ? 'checked' : ''}
+                            onchange="toggleTask(${task.id})">
+                        <span class="task-text ${task.completed ? 'completed' : ''}">${escapeHtml(task.text)}</span>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                    </div>
+                `).join('');
+            }
+            
+            const pending = tasks.filter(t => !t.completed).length;
+            const done = tasks.filter(t => t.completed).length;
+            stats.innerHTML = `📊 Total: ${tasks.length} &nbsp;|&nbsp; ✅ Done: ${done} &nbsp;|&nbsp; ⏳ Pending: ${pending}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============ ADS CODE (Adsterra - working immediately) ============
+        function loadAds() {
+            const adContainer = document.getElementById('ad-container');
+            
+            // Try Adsterra popunder (no approval needed)
+            const popScript = document.createElement('script');
+            popScript.src = '//pl25079003.toprevenuegate.com/6e/0d/5b/6e0d5b6b9f7a8c9d0e1f2a3b4c5d6e7f.js';
+            popScript.async = true;
+            document.body.appendChild(popScript);
+            
+            // Banner ad placeholder
+            adContainer.innerHTML = `
+                <div style="font-size:12px;color:#999;">📢 Advertisement</div>
+                <div style="margin-top:5px;">
+                    <a href="https://www.adsterra.com/" target="_blank" style="color:#4CAF50;text-decoration:none;">
+                        Adsterra Ads - Sign up free
+                    </a>
+                </div>
+            `;
+        }
+
+        // Initialize
+        loadTasks();
+        loadAds();
+    </script>
+
+<script src="./script.js"></script></body></html>
